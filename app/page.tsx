@@ -1,33 +1,132 @@
-// "use client"
+"use client";
 
-import fs from "fs/promises";
-import Image from "next/image";
+import { useState } from "react";
 
-// import React from 'react'
-// import { useState, useEffect } from 'react'
+const methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
-const page = () => {
-  // const [count, setCount] = useState(0)
-  console.log("Hey I am PK");
+export default function Page() {
+  const [itemId, setItemId] = useState("1");
+  const [name, setName] = useState("Priyanshu");
+  const [active, setActive] = useState(true);
+  const [response, setResponse] = useState("");
+  const [loading, setLoading] = useState("");
 
-  let a = fs.readFile(".gitignore");
-  a.then((e) => {
-    console.log(e.toString());
-  });
+  async function callApi(method: string) {
+    setLoading(method);
+    setResponse("");
+
+    try {
+      const id = Number(itemId);
+      const options: RequestInit = { method };
+
+      if (method === "POST") {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify({ name, active });
+      } else if (["PUT", "PATCH", "DELETE"].includes(method)) {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify({ id, name, active });
+      }
+
+      const url =
+        method === "GET" && id
+          ? `/api/add?id=${id}`
+          : "/api/add";
+      const res = await fetch(url, options);
+
+      let body: unknown;
+      if (method === "HEAD") {
+        body = {
+          status: res.status,
+          itemCount: res.headers.get("X-Item-Count"),
+        };
+      } else if (method === "OPTIONS") {
+        body = {
+          status: res.status,
+          allow: res.headers.get("Allow"),
+          allowedMethods: res.headers.get("Access-Control-Allow-Methods"),
+        };
+      } else {
+        body = await res.json();
+      }
+
+      setResponse(
+        JSON.stringify(
+          { status: res.status, statusText: res.statusText, body },
+          null,
+          2
+        )
+      );
+    } catch (error) {
+      setResponse(
+        JSON.stringify(
+          {
+            success: false,
+            message: error instanceof Error ? error.message : "Request failed",
+          },
+          null,
+          2
+        )
+      );
+    } finally {
+      setLoading("");
+    }
+  }
 
   return (
-    <div className="container">
-      {/* I am Homepage {count}
-      <button onClick={() => setCount(count + 1)}>Click me</button> */}
-      <Image
-        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6Fb2tNR-WTRqpnwv-U2_40nLU0Wi5Swi4pAzV0aQmnmfTVk1I5t8w1hE&s=10"
-        alt="img"
-        width={100}
-        height={100}
-        className="mx-auto my-8"
-      />
-    </div>
-  );
-};
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="mb-6 text-2xl font-bold">Next.js API Routes Demo</h1>
 
-export default page;
+      <div className="mb-5 grid gap-4 rounded-lg border border-gray-300 p-4 sm:grid-cols-3">
+        <label className="flex flex-col gap-1">
+          Item ID
+          <input
+            type="number"
+            min="1"
+            value={itemId}
+            onChange={(event) => setItemId(event.target.value)}
+            className="rounded border border-gray-300 px-3 py-2"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          Name
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="rounded border border-gray-300 px-3 py-2"
+          />
+        </label>
+
+        <label className="flex items-center gap-2 pt-6">
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(event) => setActive(event.target.checked)}
+          />
+          Active
+        </label>
+      </div>
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        {methods.map((method) => (
+          <button
+            key={method}
+            type="button"
+            onClick={() => callApi(method)}
+            disabled={loading !== ""}
+            className="rounded bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading === method ? "Loading..." : method}
+          </button>
+        ))}
+      </div>
+
+      <section className="rounded-lg bg-gray-950 p-4">
+        <h2 className="mb-2 font-semibold text-white">Response</h2>
+        <pre className="min-h-32 overflow-auto whitespace-pre-wrap text-sm text-green-300">
+          {response || "Choose a method to test the API."}
+        </pre>
+      </section>
+    </main>
+  );
+}
