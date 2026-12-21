@@ -8,30 +8,30 @@ import { NextResponse } from "next/server";
 //   matcher: '/about/:path*',
 // };
 
-// export function middleware(request) {
-//   if (request.nextUrl.pathname.startsWith("/about")) {
-//     return NextResponse.rewrite(new URL("/contact", request.url));
-//     }
+export function middleware(request) {
+  if (request.nextUrl.pathname.startsWith("/about")) {
+    return NextResponse.rewrite(new URL("/about", request.url));
+    }
 
-//   if (request.nextUrl.pathname.startsWith("/contact")) {
-//     return NextResponse.rewrite(new URL("/about", request.url));
-//   }
-// }
-
-export function proxy(request) {
-  // Clone the request headers and set a new header `x-hello-from-proxy1`
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-hello-from-proxy1", "hello");
-
-  // You can also set request headers in NextResponse.next
-  const response = NextResponse.next({
-    request: {
-      // New request headers
-      headers: requestHeaders,
-    },
-  });
-
-  // Set a new response header `x-hello-from-proxy2`
-  response.headers.set("x-hello-from-proxy2", "hello");
-  return response;
+  if (request.nextUrl.pathname.startsWith("/contact")) {
+    return NextResponse.rewrite(new URL("/contact", request.url));
+  }
 }
+
+// export function proxy(request) {
+//   // Clone the request headers and set a new header `x-hello-from-proxy1`
+//   const requestHeaders = new Headers(request.headers);
+//   requestHeaders.set("x-hello-from-proxy1", "hello");
+
+//   // You can also set request headers in NextResponse.next
+//   const response = NextResponse.next({
+//     request: {
+//       // New request headers
+//       headers: requestHeaders,
+//     },
+//   });
+
+//   // Set a new response header `x-hello-from-proxy2`
+//   response.headers.set("x-hello-from-proxy2", "hello");
+//   return response;
+// }
